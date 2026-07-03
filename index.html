@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Reliability Improvement Simulator</title>
+  <meta
+    name="description"
+    content="Interactive reliability improvement simulator for asset owners. Link asset count, failures, reliability target, outage cost, ROI and benefit-cost ratio."
+  />
+
+  <meta property="og:title" content="Reliability Improvement Simulator" />
+  <meta property="og:description" content="Calculate reliability improvement targets, avoided failures, outage impact, ROI and benefit-cost ratio." />
+  <meta property="og:type" content="website" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="container header-grid">
+      <div>
+        <p class="eyebrow">Asset Reliability Engineering</p>
+        <h1>Reliability Improvement Simulator</h1>
+        <p class="intro">
+          Convert failure reduction targets into reliability improvement, outage impact,
+          ROI and benefit-cost ratio for an asset fleet.
+        </p>
+      </div>
+
+      <div class="header-card">
+        <strong>Core idea</strong>
+        <p>
+          Reliability improvement only creates value when the avoided failure and outage
+          impact is greater than the cost of intervention.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="notice">
+      <strong>Important disclaimer:</strong>
+      This tool provides simplified reliability and financial estimates for educational
+      and planning purposes only. It assumes a constant average failure rate and independent
+      random failures. It is not engineering, financial, safety, legal or asset-management advice.
+      Validate assumptions with qualified professionals and asset-specific data before making decisions.
+    </section>
+
+    <section class="layout">
+      <form class="card input-panel" id="simulatorForm">
+        <h2>1. Asset and Failure Target</h2>
+
+        <div class="grid two">
+          <label class="field">
+            <span>Number of assets</span>
+            <input id="assetCount" type="number" min="1" step="1" value="1000" />
+          </label>
+
+          <label class="field">
+            <span>Analysis period, years</span>
+            <input id="periodYears" type="number" min="0.1" step="0.1" value="5" />
+          </label>
+
+          <label class="field">
+            <span>Current failures in period</span>
+            <input id="currentFailures" type="number" min="0" step="1" value="30" />
+          </label>
+
+          <label class="field">
+            <span>Target maximum failures in period</span>
+            <input id="targetFailures" type="number" min="0" step="1" value="20" />
+          </label>
+        </div>
+
+        <div class="mode-box">
+          <div class="mode-header">
+            <h3>Target mode</h3>
+            <span class="badge" id="modeBadge">Average target</span>
+          </div>
+
+          <label class="radio-row">
+            <input type="radio" name="targetMode" value="simple" checked />
+            <span>
+              <strong>Simple average target</strong>
+              <small>
+                Target expected failures equal the target maximum failures.
+              </small>
+            </span>
+          </label>
+
+          <label class="radio-row">
+            <input type="radio" name="targetMode" value="confidence" />
+            <span>
+              <strong>Confidence-based target</strong>
+              <small>
+                Expected failures are reduced so the probability of staying at or below
+                the target maximum is at least the selected confidence.
+              </small>
+            </span>
+          </label>
+
+          <label class="field confidence-field" id="confidenceField">
+            <span>Confidence level</span>
+            <select id="confidenceLevel">
+              <option value="0.80">80%</option>
+              <option value="0.90">90%</option>
+              <option value="0.95" selected>95%</option>
+              <option value="0.99">99%</option>
+            </select>
+          </label>
+        </div>
+
+        <h2>2. Failure Consequence and ROI</h2>
+
+        <div class="grid two">
+          <label class="field">
+            <span>Direct repair cost per failure, $</span>
+            <input id="repairCost" type="number" min="0" step="1000" value="5000" />
+          </label>
+
+          <label class="field">
+            <span>Average outage hours per failure</span>
+            <input id="outageHours" type="number" min="0" step="0.5" value="6" />
+          </label>
+
+          <label class="field">
+            <span>Cost per outage hour, $</span>
+            <input id="outageCostPerHour" type="number" min="0" step="1000" value="8000" />
+          </label>
+
+          <label class="field">
+            <span>Other consequence per failure, $</span>
+            <input id="otherCost" type="number" min="0" step="1000" value="0" />
+          </label>
+
+          <label class="field wide">
+            <span>Reliability improvement program cost, $</span>
+            <input id="improvementCost" type="number" min="0" step="10000" value="200000" />
+          </label>
+        </div>
+
+        <h2>3. Improvement Actions</h2>
+        <p class="helper">
+          Optional: use the table below to test whether your proposed actions can remove
+          enough failures to meet the target.
+        </p>
+
+        <div class="actions-toolbar">
+          <button class="secondary" type="button" id="addActionBtn">+ Add action</button>
+          <button class="secondary" type="button" id="resetActionsBtn">Reset actions</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="action-table">
+            <thead>
+              <tr>
+                <th>Failure mode / action</th>
+                <th>Current failures</th>
+                <th>Expected reduction</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="actionsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="button-row">
+          <button type="button" id="calculateBtn">Calculate</button>
+          <button type="button" class="secondary" id="copySummaryBtn">Copy summary</button>
+          <button type="button" class="secondary" onclick="window.print()">Print</button>
+        </div>
+      </form>
+
+      <aside class="results-stack">
+        <section class="card result-card highlight">
+          <p class="result-label">Required target reliability</p>
+          <div class="big-number" id="targetReliability">—</div>
+          <p class="result-subtitle" id="targetReliabilityText">Per asset over selected period</p>
+        </section>
+
+        <section class="card result-card">
+          <h2>Reliability Results</h2>
+
+          <div class="metric-grid">
+            <div class="metric">
+              <span>Current reliability</span>
+              <strong id="currentReliability">—</strong>
+            </div>
+
+            <div class="metric">
+              <span>Reliability improvement</span>
+              <strong id="reliabilityImprovement">—</strong>
+            </div>
+
+            <div class="metric">
+              <span>Failure-rate reduction</span>
+              <strong id="failureReductionPercent">—</strong>
+            </div>
+
+            <div class="metric">
+              <span>Probability of meeting limit</span>
+              <strong id="probabilityMeetingLimit">—</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="card result-card">
+          <h2>Financial Results</h2>
+
+          <div class="metric-grid">
+            <div class="metric">
+              <span>Avoided failures</span>
+              <strong id="avoidedFailures">—</strong>
+            </div>
+
+            <div class="metric">
+              <span>Benefit from avoided failures</span>
+              <strong id="avoidedBenefit">—</strong>
+            </div>
+
+            <div class="metric">
+              <span>Net benefit</span>
+              <strong id="netBenefit">—</strong>
+            </div>
+
+            <div class="metric">
+              <span>ROI</span>
+              <strong id="roi">—</strong>
+            </div>
+
+            <div class="metric">
+              <span>Benefit-cost ratio</span>
+              <strong id="benefitCostRatio">—</strong>
+            </div>
+
+            <div class="metric">
+              <span>Payback period</span>
+              <strong id="paybackPeriod">—</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="card result-card">
+          <h2>Action Plan Check</h2>
+          <p id="actionPlanMessage" class="message">—</p>
+
+          <div class="progress-wrap">
+            <div class="progress-label">
+              <span>Planned reduction vs required reduction</span>
+              <strong id="progressText">—</strong>
+            </div>
+            <div class="progress-bar">
+              <div id="progressFill"></div>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </section>
+
+    <section class="card explanation">
+      <h2>Formula Reference</h2>
+
+      <div class="formula-grid">
+        <div>
+          <h3>Expected failures</h3>
+          <code>μ = N × λ × t</code>
+          <p>Expected failures equal asset count multiplied by failure rate and time.</p>
+        </div>
+
+        <div>
+          <h3>Failure rate</h3>
+          <code>λ = μ / (N × t)</code>
+          <p>Used to convert fleet failures into per-asset annual failure rate.</p>
+        </div>
+
+        <div>
+          <h3>Reliability</h3>
+          <code>R(t) = e^(-λt)</code>
+          <p>Probability that one asset has zero failures over the selected time.</p>
+        </div>
+
+        <div>
+          <h3>Fleet form</h3>
+          <code>R = e^(-μ / N)</code>
+          <p>Useful when total expected fleet failures are already known.</p>
+        </div>
+
+        <div>
+          <h3>ROI</h3>
+          <code>ROI = (Benefit - Cost) / Cost</code>
+          <p>Benefit is estimated from avoided failures and avoided outage impact.</p>
+        </div>
+
+        <div>
+          <h3>Poisson confidence</h3>
+          <code>P(X ≤ K) ≥ confidence</code>
+          <p>Used when the owner wants high confidence of not exceeding a failure limit.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        Built as a static HTML/CSS/JavaScript tool for GitHub Pages.
+        Update the assumptions and labels before using it for a specific asset class.
+      </p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
