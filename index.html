@@ -5,13 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <title>Reliability Improvement Simulator</title>
+
   <meta
     name="description"
     content="Interactive reliability improvement simulator for asset owners. Link asset count, failures, reliability target, outage cost, ROI and benefit-cost ratio."
   />
 
   <meta property="og:title" content="Reliability Improvement Simulator" />
-  <meta property="og:description" content="Calculate reliability improvement targets, avoided failures, outage impact, ROI and benefit-cost ratio." />
+  <meta
+    property="og:description"
+    content="Calculate reliability improvement targets, avoided failures, outage impact, ROI and benefit-cost ratio."
+  />
   <meta property="og:type" content="website" />
 
   <link rel="stylesheet" href="styles.css" />
@@ -142,6 +146,7 @@
         </div>
 
         <h2>3. Improvement Actions</h2>
+
         <p class="helper">
           Optional: use the table below to test whether your proposed actions can remove
           enough failures to meet the target.
@@ -177,7 +182,9 @@
         <section class="card result-card highlight">
           <p class="result-label">Required target reliability</p>
           <div class="big-number" id="targetReliability">—</div>
-          <p class="result-subtitle" id="targetReliabilityText">Per asset over selected period</p>
+          <p class="result-subtitle" id="targetReliabilityText">
+            Per asset over selected period
+          </p>
         </section>
 
         <section class="card result-card">
@@ -243,7 +250,48 @@
         </section>
 
         <section class="card result-card">
+          <h2>Benefit vs Cost</h2>
+
+          <div id="benefitCostStatus" class="comparison-status">
+            —
+          </div>
+
+          <div class="comparison-chart">
+            <div class="bar-row">
+              <div class="bar-label">
+                <span>Avoided failure benefit</span>
+                <strong id="benefitBarValue">—</strong>
+              </div>
+              <div class="bar-track">
+                <div id="benefitBar" class="bar-fill benefit"></div>
+              </div>
+            </div>
+
+            <div class="bar-row">
+              <div class="bar-label">
+                <span>Improvement cost</span>
+                <strong id="costBarValue">—</strong>
+              </div>
+              <div class="bar-track">
+                <div id="costBar" class="bar-fill cost"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="netResultBox" class="net-result">
+            <span>Net position</span>
+            <strong id="netResultValue">—</strong>
+          </div>
+
+          <p class="chart-note">
+            A benefit-cost ratio above 1.00x means the avoided failure and outage impact
+            is greater than the cost of the reliability improvement program.
+          </p>
+        </section>
+
+        <section class="card result-card">
           <h2>Action Plan Check</h2>
+
           <p id="actionPlanMessage" class="message">—</p>
 
           <div class="progress-wrap">
@@ -266,37 +314,49 @@
         <div>
           <h3>Expected failures</h3>
           <code>μ = N × λ × t</code>
-          <p>Expected failures equal asset count multiplied by failure rate and time.</p>
+          <p>
+            Expected failures equal asset count multiplied by failure rate and time.
+          </p>
         </div>
 
         <div>
           <h3>Failure rate</h3>
           <code>λ = μ / (N × t)</code>
-          <p>Used to convert fleet failures into per-asset annual failure rate.</p>
+          <p>
+            Used to convert fleet failures into per-asset annual failure rate.
+          </p>
         </div>
 
         <div>
           <h3>Reliability</h3>
           <code>R(t) = e^(-λt)</code>
-          <p>Probability that one asset has zero failures over the selected time.</p>
+          <p>
+            Probability that one asset has zero failures over the selected time.
+          </p>
         </div>
 
         <div>
           <h3>Fleet form</h3>
           <code>R = e^(-μ / N)</code>
-          <p>Useful when total expected fleet failures are already known.</p>
+          <p>
+            Useful when total expected fleet failures are already known.
+          </p>
         </div>
 
         <div>
           <h3>ROI</h3>
           <code>ROI = (Benefit - Cost) / Cost</code>
-          <p>Benefit is estimated from avoided failures and avoided outage impact.</p>
+          <p>
+            Benefit is estimated from avoided failures and avoided outage impact.
+          </p>
         </div>
 
         <div>
           <h3>Poisson confidence</h3>
           <code>P(X ≤ K) ≥ confidence</code>
-          <p>Used when the owner wants high confidence of not exceeding a failure limit.</p>
+          <p>
+            Used when the owner wants high confidence of not exceeding a failure limit.
+          </p>
         </div>
       </div>
     </section>
