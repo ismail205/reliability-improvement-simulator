@@ -106,7 +106,9 @@ P(0) = e^-mu
 P(k) = P(k-1) * mu / k
 */
 function poissonCdf(k, mu) {
-  if (k < 0 || mu < 0 || !Number.isFinite(k) || !Number.isFinite(mu)) return NaN;
+  if (k < 0 || mu < 0 || !Number.isFinite(k) || !Number.isFinite(mu)) {
+    return NaN;
+  }
 
   const limit = Math.floor(k);
 
@@ -294,7 +296,85 @@ function updateResults() {
   $("paybackPeriod").textContent =
     Number.isFinite(r.paybackYears) ? `${formatNumber(r.paybackYears, 2)} years` : "—";
 
+  updateBenefitCostGraphic(r);
   updateActionPlan(r);
+}
+
+function updateBenefitCostGraphic(r) {
+  const benefit = Math.max(r.avoidedBenefit, 0);
+  const cost = Math.max(r.improvementCost, 0);
+  const netBenefit = benefit - cost;
+
+  const maxValue = Math.max(benefit, cost, 1);
+
+  const benefitWidth = (benefit / maxValue) * 100;
+  const costWidth = (cost / maxValue) * 100;
+
+  const benefitCostRatio =
+    cost > 0 ? benefit / cost : benefit > 0 ? Infinity : NaN;
+
+  const benefitBar = $("benefitBar");
+  const costBar = $("costBar");
+  const benefitBarValue = $("benefitBarValue");
+  const costBarValue = $("costBarValue");
+  const status = $("benefitCostStatus");
+  const netResultBox = $("netResultBox");
+  const netResultValue = $("netResultValue");
+
+  if (
+    !benefitBar ||
+    !costBar ||
+    !benefitBarValue ||
+    !costBarValue ||
+    !status ||
+    !netResultBox ||
+    !netResultValue
+  ) {
+    return;
+  }
+
+  benefitBar.style.width = `${benefitWidth}%`;
+  costBar.style.width = `${costWidth}%`;
+
+  benefitBarValue.textContent = formatCurrency(benefit);
+  costBarValue.textContent = formatCurrency(cost);
+  netResultValue.textContent = formatCurrency(netBenefit);
+
+  status.classList.remove("good", "warn", "bad");
+  netResultBox.classList.remove("good", "warn", "bad");
+
+  if (cost === 0 && benefit > 0) {
+    status.textContent =
+      "Strong business case: benefit exists and no improvement cost has been entered.";
+    status.classList.add("good");
+    netResultBox.classList.add("good");
+    return;
+  }
+
+  if (!Number.isFinite(benefitCostRatio)) {
+    status.textContent =
+      "Enter benefit and cost assumptions to assess the business case.";
+    status.classList.add("warn");
+    netResultBox.classList.add("warn");
+    return;
+  }
+
+  if (benefitCostRatio > 1) {
+    status.textContent =
+      `Financially justified: avoided benefit is greater than cost. Benefit-cost ratio = ${formatNumber(benefitCostRatio, 2)}x.`;
+    status.classList.add("good");
+    netResultBox.classList.add("good");
+  } else if (benefitCostRatio === 1) {
+    status.textContent =
+      "Break-even: avoided benefit equals the improvement cost. Benefit-cost ratio = 1.00x.";
+    status.classList.add("warn");
+    netResultBox.classList.add("warn");
+  } else {
+    status.textContent =
+      `Not financially justified on current assumptions: benefit is lower than cost. Benefit-cost ratio = ${formatNumber(benefitCostRatio, 2)}x.`;
+    status.classList.add("bad");
+    netResultBox.classList.add("bad");
+  }
 }
 
 function updateActionPlan(r) {
@@ -352,7 +432,7 @@ function renderActions() {
 
     /*
     These data-label attributes are important for mobile display.
-    The updated CSS can use td::before { content: attr(data-label); }
+    The CSS uses td::before { content: attr(data-label); }
     so the table becomes stacked cards on small screens.
     */
     row.innerHTML = `
