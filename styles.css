@@ -397,6 +397,128 @@ td input {
   transition: width 0.25s ease;
 }
 
+/* Benefit vs Cost graphic */
+.comparison-status {
+  padding: 14px;
+  border-radius: 14px;
+  font-weight: 800;
+  margin-bottom: 16px;
+  border: 1px solid var(--line);
+  background: #f8fafc;
+}
+
+.comparison-status.good {
+  background: var(--success-bg);
+  color: var(--success-text);
+  border-color: #abefc6;
+}
+
+.comparison-status.warn {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  border-color: #fed7aa;
+}
+
+.comparison-status.bad {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  border-color: #fecdca;
+}
+
+.comparison-chart {
+  display: grid;
+  gap: 16px;
+}
+
+.bar-row {
+  display: grid;
+  gap: 8px;
+}
+
+.bar-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.bar-label span {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.bar-label strong {
+  color: var(--text);
+}
+
+.bar-track {
+  height: 18px;
+  background: #eef2f7;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.bar-fill.benefit {
+  background: #12b76a;
+}
+
+.bar-fill.cost {
+  background: #f04438;
+}
+
+.net-result {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: #f8fafc;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+
+.net-result span {
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.net-result strong {
+  font-size: 20px;
+}
+
+.net-result.good {
+  background: var(--success-bg);
+  color: var(--success-text);
+  border-color: #abefc6;
+}
+
+.net-result.bad {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  border-color: #fecdca;
+}
+
+.net-result.warn {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  border-color: #fed7aa;
+}
+
+.chart-note {
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
 .explanation {
   margin: 24px 0;
 }
@@ -510,8 +632,11 @@ code {
     font-size: 42px;
   }
 
-  .progress-label {
+  .progress-label,
+  .bar-label,
+  .net-result {
     flex-direction: column;
+    align-items: flex-start;
     gap: 4px;
   }
 
