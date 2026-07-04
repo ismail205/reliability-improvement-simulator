@@ -46,12 +46,16 @@ let actions = defaultActions.map((item) => ({ ...item }));
 const $ = (id) => document.getElementById(id);
 
 function numberValue(id) {
-  const value = Number($(id).value);
+  const element = $(id);
+  if (!element) return 0;
+
+  const value = Number(element.value);
   return Number.isFinite(value) ? value : 0;
 }
 
 function selectedTargetMode() {
-  return document.querySelector('input[name="targetMode"]:checked').value;
+  const selected = document.querySelector('input[name="targetMode"]:checked');
+  return selected ? selected.value : "simple";
 }
 
 function formatPercent(value, decimals = 2) {
@@ -66,6 +70,7 @@ function formatPercentPoint(value, decimals = 2) {
 
 function formatNumber(value, decimals = 2) {
   if (!Number.isFinite(value)) return "—";
+
   return value.toLocaleString("en-AU", {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals
@@ -79,6 +84,7 @@ function formatInteger(value) {
 
 function formatCurrency(value) {
   if (!Number.isFinite(value)) return "—";
+
   return new Intl.NumberFormat("en-AU", {
     style: "currency",
     currency: "AUD",
@@ -122,7 +128,8 @@ Find the largest expected failure value mu such that:
 P(X <= targetMaxFailures) >= confidence.
 
 A larger mu means more expected failures and therefore lower reliability.
-For confidence mode, the target expected failures must be lower than the target maximum.
+For confidence mode, the target expected failures must usually be lower than
+the target maximum failures.
 */
 function findMuForConfidence(targetMaxFailures, confidence) {
   const k = Math.floor(targetMaxFailures);
@@ -137,7 +144,7 @@ function findMuForConfidence(targetMaxFailures, confidence) {
   let low = 0;
   let high = Math.max(1, k);
 
-  // Expand high until CDF falls below confidence.
+  // Expand high until the CDF falls below confidence.
   while (poissonCdf(k, high) >= confidence && high < 1000000) {
     high *= 2;
   }
@@ -163,7 +170,9 @@ function calculateResults() {
   const currentFailures = Math.max(numberValue("currentFailures"), 0);
   const targetMaxFailures = Math.max(numberValue("targetFailures"), 0);
   const mode = selectedTargetMode();
-  const confidence = Number($("confidenceLevel").value);
+
+  const confidenceElement = $("confidenceLevel");
+  const confidence = confidenceElement ? Number(confidenceElement.value) : 0.95;
 
   const repairCost = Math.max(numberValue("repairCost"), 0);
   const outageHours = Math.max(numberValue("outageHours"), 0);
@@ -205,6 +214,7 @@ function calculateResults() {
   const currentProbabilityMeetingLimit = poissonCdf(targetMaxFailures, currentFailures);
 
   const requiredReduction = Math.max(currentFailures - targetExpectedFailures, 0);
+
   const plannedReduction = actions.reduce((sum, action) => {
     return sum + Math.max(Number(action.reduction) || 0, 0);
   }, 0);
@@ -246,11 +256,17 @@ function calculateResults() {
 function updateResults() {
   const r = calculateResults();
 
-  $("modeBadge").textContent =
-    r.mode === "confidence" ? "Confidence target" : "Average target";
+  const modeBadge = $("modeBadge");
+  if (modeBadge) {
+    modeBadge.textContent =
+      r.mode === "confidence" ? "Confidence target" : "Average target";
+  }
 
-  $("confidenceField").style.display =
-    r.mode === "confidence" ? "block" : "none";
+  const confidenceField = $("confidenceField");
+  if (confidenceField) {
+    confidenceField.style.display =
+      r.mode === "confidence" ? "block" : "none";
+  }
 
   $("targetReliability").textContent = formatPercent(r.targetReliability, 2);
 
@@ -271,6 +287,7 @@ function updateResults() {
   $("avoidedBenefit").textContent = formatCurrency(r.avoidedBenefit);
   $("netBenefit").textContent = formatCurrency(r.netBenefit);
   $("roi").textContent = Number.isFinite(r.roi) ? formatPercent(r.roi, 1) : "—";
+
   $("benefitCostRatio").textContent =
     Number.isFinite(r.benefitCostRatio) ? `${formatNumber(r.benefitCostRatio, 2)}x` : "—";
 
@@ -286,6 +303,7 @@ function updateActionPlan(r) {
   const message = $("actionPlanMessage");
 
   let progress = 0;
+
   if (required > 0) {
     progress = Math.min((planned / required) * 100, 100);
   } else {
@@ -293,8 +311,11 @@ function updateActionPlan(r) {
   }
 
   $("progressFill").style.width = `${progress}%`;
+
   $("progressText").textContent =
-    required > 0 ? `${formatNumber(planned, 1)} / ${formatNumber(required, 1)}` : "No reduction required";
+    required > 0
+      ? `${formatNumber(planned, 1)} / ${formatNumber(required, 1)}`
+      : "No reduction required";
 
   message.classList.remove("good", "warn", "bad");
 
@@ -322,13 +343,20 @@ function updateActionPlan(r) {
 
 function renderActions() {
   const tbody = $("actionsBody");
+  if (!tbody) return;
+
   tbody.innerHTML = "";
 
   actions.forEach((action, index) => {
     const row = document.createElement("tr");
 
+    /*
+    These data-label attributes are important for mobile display.
+    The updated CSS can use td::before { content: attr(data-label); }
+    so the table becomes stacked cards on small screens.
+    */
     row.innerHTML = `
-      <td>
+      <td data-label="Failure mode / action">
         <input
           class="action-name"
           type="text"
@@ -338,7 +366,8 @@ function renderActions() {
           aria-label="Failure mode or action name"
         />
       </td>
-      <td>
+
+      <td data-label="Current failures">
         <input
           type="number"
           min="0"
@@ -349,7 +378,8 @@ function renderActions() {
           aria-label="Current failures"
         />
       </td>
-      <td>
+
+      <td data-label="Expected reduction">
         <input
           type="number"
           min="0"
@@ -360,8 +390,16 @@ function renderActions() {
           aria-label="Expected reduction"
         />
       </td>
-      <td>
-        <button type="button" class="delete-btn" data-index="${index}" aria-label="Delete action">×</button>
+
+      <td data-label="">
+        <button
+          type="button"
+          class="delete-btn"
+          data-index="${index}"
+          aria-label="Delete action"
+        >
+          ×
+        </button>
       </td>
     `;
 
@@ -452,19 +490,24 @@ function copySummary() {
     "Note: This is a simplified model assuming independent random failures and a constant average failure rate."
   ].join("\n");
 
-  navigator.clipboard
-    .writeText(summary)
-    .then(() => {
-      const button = $("copySummaryBtn");
-      const original = button.textContent;
-      button.textContent = "Copied";
-      setTimeout(() => {
-        button.textContent = original;
-      }, 1300);
-    })
-    .catch(() => {
-      alert(summary);
-    });
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard
+      .writeText(summary)
+      .then(() => {
+        const button = $("copySummaryBtn");
+        const original = button.textContent;
+        button.textContent = "Copied";
+
+        setTimeout(() => {
+          button.textContent = original;
+        }, 1300);
+      })
+      .catch(() => {
+        alert(summary);
+      });
+  } else {
+    alert(summary);
+  }
 }
 
 function attachEvents() {
@@ -482,18 +525,36 @@ function attachEvents() {
   ];
 
   inputIds.forEach((id) => {
-    $(id).addEventListener("input", updateResults);
-    $(id).addEventListener("change", updateResults);
+    const element = $(id);
+    if (!element) return;
+
+    element.addEventListener("input", updateResults);
+    element.addEventListener("change", updateResults);
   });
 
   document.querySelectorAll('input[name="targetMode"]').forEach((radio) => {
     radio.addEventListener("change", updateResults);
   });
 
-  $("calculateBtn").addEventListener("click", updateResults);
-  $("copySummaryBtn").addEventListener("click", copySummary);
-  $("addActionBtn").addEventListener("click", addAction);
-  $("resetActionsBtn").addEventListener("click", resetActions);
+  const calculateBtn = $("calculateBtn");
+  if (calculateBtn) {
+    calculateBtn.addEventListener("click", updateResults);
+  }
+
+  const copySummaryBtn = $("copySummaryBtn");
+  if (copySummaryBtn) {
+    copySummaryBtn.addEventListener("click", copySummary);
+  }
+
+  const addActionBtn = $("addActionBtn");
+  if (addActionBtn) {
+    addActionBtn.addEventListener("click", addAction);
+  }
+
+  const resetActionsBtn = $("resetActionsBtn");
+  if (resetActionsBtn) {
+    resetActionsBtn.addEventListener("click", resetActions);
+  }
 }
 
 renderActions();
