@@ -148,10 +148,11 @@ h1 {
 input,
 select {
   width: 100%;
+  max-width: 100%;
   border: 1px solid var(--line);
   border-radius: 12px;
-  padding: 12px 12px;
-  font-size: 15px;
+  padding: 12px;
+  font-size: 16px;
   color: var(--text);
   background: white;
 }
@@ -185,6 +186,7 @@ select:focus {
   border-radius: 999px;
   padding: 5px 10px;
   font-size: 12px;
+  white-space: nowrap;
 }
 
 .radio-row {
@@ -337,6 +339,7 @@ td input {
 .metric strong {
   display: block;
   font-size: 18px;
+  word-break: break-word;
 }
 
 .message {
@@ -413,11 +416,13 @@ td input {
 
 code {
   display: inline-block;
+  max-width: 100%;
   padding: 6px 8px;
   background: #172033;
   color: white;
   border-radius: 8px;
   font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 .formula-grid p {
@@ -430,6 +435,7 @@ code {
   color: var(--muted);
 }
 
+/* Tablet */
 @media (max-width: 980px) {
   .header-grid,
   .layout,
@@ -442,18 +448,152 @@ code {
   }
 }
 
-@media (max-width: 620px) {
+/* Mobile */
+@media (max-width: 700px) {
+  .container {
+    width: min(100% - 20px, 1180px);
+  }
+
+  .site-header {
+    padding: 28px 0;
+  }
+
+  h1 {
+    font-size: 30px;
+    line-height: 1.12;
+  }
+
+  .intro {
+    font-size: 16px;
+  }
+
+  .header-card {
+    padding: 16px;
+  }
+
+  .notice {
+    margin: 16px 0;
+    padding: 14px;
+    font-size: 13px;
+  }
+
+  .card {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .card h2 {
+    font-size: 20px;
+  }
+
   .grid.two,
   .metric-grid {
     grid-template-columns: 1fr;
   }
 
-  .card {
-    padding: 18px;
+  .mode-header {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
-  .site-header {
-    padding: 34px 0;
+  .button-row,
+  .actions-toolbar {
+    flex-direction: column;
+  }
+
+  button,
+  button.secondary {
+    width: 100%;
+  }
+
+  .big-number {
+    font-size: 42px;
+  }
+
+  .progress-label {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .formula-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Turn the action table into mobile cards */
+  .table-wrap {
+    border: none;
+    overflow: visible;
+  }
+
+  .action-table,
+  .action-table thead,
+  .action-table tbody,
+  .action-table th,
+  .action-table td,
+  .action-table tr {
+    display: block;
+    width: 100%;
+  }
+
+  .action-table thead {
+    display: none;
+  }
+
+  .action-table tr {
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  .action-table td {
+    border-bottom: none;
+    padding: 8px 0;
+  }
+
+  .action-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+
+  .action-table td:last-child::before {
+    display: none;
+  }
+
+  .action-table input,
+  .action-name,
+  .action-table td input {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .delete-btn {
+    width: 100%;
+    margin-top: 6px;
+  }
+}
+
+/* Very small phones */
+@media (max-width: 390px) {
+  .container {
+    width: min(100% - 16px, 1180px);
+  }
+
+  h1 {
+    font-size: 27px;
+  }
+
+  .big-number {
+    font-size: 36px;
+  }
+
+  .card {
+    padding: 14px;
   }
 }
 
